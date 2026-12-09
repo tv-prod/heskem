@@ -9,7 +9,7 @@
 const TEMPLATE_ID = '14fINh_lnpF5UmjilV8ctQPBqT7WJ5Vmv1ZKVC_ByyMw'; // ההסכם המקורי
 const FOLDER_ID   = '1nAL3HSufGWwZ_GfCoy2R7vJGAJdmgxr7';                            // התיקייה שבה יישמרו העותקים
 const SAVE_PDF    = false;                                           // לשמור גם PDF לצד ה-Docs
-const SCRIPT_VERSION = 'v8-version-in-doGet';
+const SCRIPT_VERSION = 'v9-signatures-table';
 const SAVE_SIGNATURE_PNG = false;                                    // לשמור גם את החתימה כקובץ תמונה נפרד
 const NOTIFY_EMAIL = '';                                             // אופציונלי: מייל להתראה על כל הסכם חדש
 const MAX_SIGNATURE_CHARS = 800000;                                  // הגנה מפני בקשות ענקיות
@@ -86,26 +86,40 @@ function createSignedCopy_(d) {
   replace_(body, '[שם הלקוח/החברה]', d.business + ' (' + d.fullName + ')');
   replace_(body, '[מספר]', d.taxId);
 
-  // 2) חתימת הלקוח: בשורה "שם הלקוח + שם העסק" – השם, ומתחתיה תמונת החתימה
-  const sigBlob = Utilities.newBlob(
-    Utilities.base64Decode(d.signature.split(',')[1]), 'image/png', 'signature.png');
+  // 2) בלוק החתימות בסוף ההסכם: טל, גל והלקוח (טבלה עם תמונות החתימה ושם מתחת לכל אחת)
+  const clientSig = Utilities.newBlob(
+    Utilities.base64Decode(d.signature.split(',')[1]), 'image/png', 'signature-client.png');
+  const talSig = Utilities.newBlob(Utilities.base64Decode(SIGNATURE_TAL_B64), 'image/png', 'signature-tal.png');
+  const galSig = Utilities.newBlob(Utilities.base64Decode(SIGNATURE_GAL_B64), 'image/png', 'signature-gal.png');
+
   const hit = body.findText('שם הלקוח \\+ שם העסק');
   if (!hit) throw new Error('client signature line not found in template');
   let par = hit.getElement();
   while (par.getType() !== DocumentApp.ElementType.PARAGRAPH && par.getParent()) par = par.getParent();
   par = par.asParagraph();
-  // מחליפים רק את "(חתימה וחותמת)" שאחרי "שם הלקוח + שם העסק" – לא את זו של בית ההפקה
-  const sigHit = body.findText('\\(חתימה וחותמת\\)', hit);
-  if (!sigHit) throw new Error('client signature placeholder not found in template');
-  const sigText = sigHit.getElement().asText();
-  const from = sigHit.getStartOffset(), to = sigHit.getEndOffsetInclusive();
-  sigText.deleteText(from, to);
-  sigText.insertText(from, d.fullName + ' – ' + d.business);
+
+  // שורות החתימה המקוריות: ה-"(חתימה וחותמת)" מוחלף בהפניה לטבלה שמתחת
+  par.replaceText('\\(חתימה וחותמת\\)', '(החתימות להלן)');
+
   const idx = body.getChildIndex(par);
-  const sigPar = body.insertParagraph(idx + 1, '');
-  const img = sigPar.appendInlineImage(sigBlob);
-  const w = img.getWidth(), h = img.getHeight();
-  if (w > 220) { img.setWidth(220); img.setHeight(Math.round(h * 220 / w)); }
+  const table = body.insertTable(idx + 1, [
+    ['', '', ''],
+    ['טל וייסמן', 'גל אורן', d.fullName + '\n' + d.business]
+  ]);
+  table.setBorderWidth(0);
+  const put = (col, blob, maxW) => {
+    const cellPar = table.getCell(0, col).getChild(0).asParagraph();
+    cellPar.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+    const img = cellPar.appendInlineImage(blob);
+    const w = img.getWidth(), h = img.getHeight();
+    if (w > maxW) { img.setWidth(maxW); img.setHeight(Math.round(h * maxW / w)); }
+  };
+  put(0, talSig, 130);
+  put(1, galSig, 130);
+  put(2, clientSig, 160);
+  for (let c = 0; c < 3; c++) {
+    table.getCell(1, c).getChild(0).asParagraph().setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  }
 
   // 3) נספח אישור דיגיטלי (עותק של פסקה קיימת כדי לשמור על כיווניות RTL)
   const proto = findParagraph_(body, 'ולראיה');
@@ -136,7 +150,7 @@ function createSignedCopy_(d) {
     pdfId = folder.createFile(pdf).getId();
   }
   if (SAVE_SIGNATURE_PNG) {
-    folder.createFile(sigBlob.copyBlob().setName(name + ' - חתימה.png'));
+    folder.createFile(clientSig.copyBlob().setName(name + ' - חתימה.png'));
   }
   return { docId: copy.getId(), pdfId: pdfId, name: name };
   } catch (err) {
