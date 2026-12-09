@@ -3,253 +3,458 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>סרטון הדרכה | TV Production</title>
+<title>הסכם TV360 | TV Production</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg-top:#07070f; --bg-bottom:#0a0a16;
-    --accent-1:#0096ff; --accent-2:#00d4ff;
-    --text:#fff; --text-soft:rgba(255,255,255,.88);
+    --bg-top:#07070f; --bg-bottom:#0a0a16; --ink:#fff; --ink-soft:rgba(255,255,255,.82); --ink-mute:rgba(255,255,255,.5);
+    --line:rgba(255,255,255,.09);
+    --accent-1:#0096ff; --accent-2:#00d4ff; --accent-ink:#00d4ff;
+    --tint:rgba(0,150,255,.08); --tint-line:rgba(0,150,255,.22);
     --gutter:20px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{background:var(--bg-top)}
-  body{
-    font-family:Heebo,sans-serif; color:var(--text); min-height:100vh;
-    background:linear-gradient(var(--bg-top),var(--bg-bottom)) fixed;
-    -webkit-font-smoothing:antialiased;
-  }
-  body::before{
-    content:"";position:fixed;inset:0;pointer-events:none;
-    background:radial-gradient(circle at 15% 0%,rgba(0,130,255,.18) 0%,transparent 55%);
-  }
-  main{position:relative;max-width:520px;margin:0 auto;padding:24px var(--gutter) 60px;text-align:center}
+  html{background:var(--bg-top);scroll-behavior:smooth}
+  body{font-family:Heebo,sans-serif;color:var(--ink);min-height:100vh;background:linear-gradient(var(--bg-top),var(--bg-bottom)) fixed;-webkit-font-smoothing:antialiased;line-height:1.6}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 15% 0%,rgba(0,130,255,.18) 0%,transparent 55%)}
+  main{position:relative;max-width:720px;margin:0 auto;padding:32px var(--gutter) 72px}
+  .grad{background:linear-gradient(135deg,var(--accent-1),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
 
-  /* 1. logo (pre-cropped white PNG) */
-  .logo{display:block;width:96px;height:auto;margin:0 auto 14px}
-
-  /* 2. title */
+  /* header */
+  header{text-align:center;margin-bottom:0}
+  .logo{display:block;width:92px;height:auto;margin:0 auto 14px}
   h1{font-size:40px;font-weight:900;line-height:1.1}
-  h1 span{background:linear-gradient(135deg,var(--accent-1),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{margin:14px auto 0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:800;line-height:1.2}
+  .ic360{flex:none;width:44px;height:44px;filter:drop-shadow(0 0 10px rgba(0,150,255,.55))}
+  .pillars{margin:8px 0 20px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:16px;font-weight:800;letter-spacing:.5px}
+  .pillars span{background:linear-gradient(135deg,var(--accent-1),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .pillars i{font-style:normal;font-weight:400;color:rgba(255,255,255,.3)}
 
-  /* 3. CTA line */
-  .lead{margin:10px auto 18px;max-width:360px;font-size:17px;line-height:1.4;font-weight:700}
-  .lead-big{font-size:21px;line-height:1.5}
-  .red{background:linear-gradient(135deg,#ff6060,#ff3030);-webkit-background-clip:text;background-clip:text;color:transparent}
-
-  /* 4. vertical video (9:16) + lead form overlay */
-  .video-wrap{container-type:inline-size;position:relative;width:min(100%,320px);aspect-ratio:9/16;margin:0 auto;border-radius:24px;overflow:hidden;
+  /* agreement card */
+  .read-note{margin:0 4px 8px;font-size:13px;font-weight:500;color:rgba(255,255,255,.5);text-align:center}
+  .doc-wrap{position:relative;border-radius:24px;overflow:hidden;
     background:linear-gradient(145deg,#151525,#0d0d1e);border:1px solid rgba(255,255,255,.1);
-    box-shadow:0 0 60px rgba(0,150,255,.18),0 20px 50px rgba(0,0,0,.5)}
-  .video-slot,.video-slot video,.video-slot iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
-  /* cover image: blurred (censored) while locked, eases to sharp once unlocked */
-  .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(0) brightness(1);transform:scale(1);
-    transition:filter 1s ease,transform 1s ease}
-  .video-wrap.locked .cover{filter:blur(16px) brightness(.55);transform:scale(1.12)}
-  .play{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border:0;border-radius:50%;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;color:#000;background:linear-gradient(135deg,var(--accent-1),var(--accent-2));
-    box-shadow:0 4px 32px rgba(0,150,255,.6);transition:opacity .6s ease .5s,transform .2s,visibility .6s}
-  .play svg{width:30px;height:30px;margin-left:4px}
-  .play:active{transform:scale(.94)}
-  .video-wrap.locked .play{opacity:0;visibility:hidden;pointer-events:none;transition:none}
-  .video-wrap.locked .video-slot{pointer-events:none}
+    box-shadow:0 0 60px rgba(0,150,255,.14),0 20px 50px rgba(0,0,0,.5)}
+  /* scroller is LTR so the scrollbar sits on the right; content flips back to RTL */
+  .doc{direction:ltr;overflow-x:hidden;height:min(62vh,560px);min-height:360px;overflow-y:auto;overscroll-behavior:auto;
+    scrollbar-width:thin;scrollbar-color:rgba(0,150,255,.7) rgba(255,255,255,.05)}
+  .doc-inner{direction:rtl;min-width:0;overflow-wrap:anywhere;word-break:normal;padding:12px 24px 80px 20px}
+  .fade{position:absolute;inset:auto 0 0 0;height:110px;pointer-events:none;transition:opacity .35s;
+    background:linear-gradient(to top,#0d0d1e 20%,rgba(13,13,30,0))}
+  .hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;
+    padding:9px 18px 9px 14px;border-radius:100px;font-size:14px;font-weight:700;white-space:nowrap;color:#fff;cursor:pointer;border:0;font-family:inherit;
+    background:rgba(0,150,255,.16);border:1px solid rgba(0,212,255,.45);backdrop-filter:blur(6px);
+    box-shadow:0 4px 24px rgba(0,150,255,.35);transition:opacity .35s,background .3s,border-color .3s}
+  .hint .chev{display:flex;flex-direction:column;align-items:center;line-height:0;animation:bob 1.4s ease-in-out infinite}
+  .hint .chev svg{width:14px;height:14px;margin-top:-5px;opacity:.9}
+  .hint .chev svg:first-child{margin-top:0;opacity:.45}
+  .hint .pct{font-weight:900;direction:ltr;background:linear-gradient(135deg,var(--accent-1),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  @keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+  .doc-wrap.done .fade{opacity:0}
+  .hint .ok{display:none;width:20px;height:20px;flex:none}
+  .doc-wrap.done .hint{padding:11px 22px;font-size:16px;font-weight:800;color:#04210f;border-color:transparent;cursor:pointer;
+    background:linear-gradient(135deg,#2be28a,#00d4a0);box-shadow:0 4px 26px rgba(0,220,140,.5);animation:pulseG 1.8s ease-in-out infinite}
+  .doc-wrap.done .hint .ok{display:block}
+  .doc-wrap.confirmed .hint{animation:none;cursor:default;box-shadow:0 4px 20px rgba(0,220,140,.35)}
+  @keyframes pulseG{0%,100%{box-shadow:0 4px 22px rgba(0,220,140,.4)}50%{box-shadow:0 4px 38px rgba(0,255,170,.85)}}
+  .doc-wrap.done .chev{animation:none}
+  .doc-wrap.done .chev,.doc-wrap.done .pct{display:none}
+  @media (prefers-reduced-motion:reduce){.hint .chev{animation:none}}
+  .clause{padding:24px 0;border-bottom:1px solid var(--line)}
+  .clause:last-child{border-bottom:0}
+  .clause-head{margin-bottom:12px}
+  h2{font-size:21px;font-weight:800;line-height:1.25}
+  .clause p{font-size:16.5px;color:var(--ink-soft)}
+  .clause p + p{margin-top:10px}
 
-  .gate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;
-    transition:opacity .4s ease,visibility .4s}
-  .video-wrap:not(.locked) .gate{opacity:0;visibility:hidden;pointer-events:none}
-  .form{width:100%;display:flex;flex-direction:column;gap:10px;padding:18px 14px;border-radius:20px;
-    background:linear-gradient(145deg,rgba(21,21,37,.94),rgba(13,13,30,.94));border:1px solid rgba(255,255,255,.12);
-    backdrop-filter:blur(8px);text-align:right}
-  .form-title{white-space:nowrap;font-size:min(14px,4cqw);font-weight:700;line-height:1.35;text-align:center;color:#fff;margin-bottom:2px}
-  .field label{display:block;font-size:12px;font-weight:600;color:rgba(255,255,255,.55);margin-bottom:5px}
-  .field input{width:100%;height:46px;padding:0 14px;border-radius:12px;font:inherit;font-size:16px;color:#fff;
+  /* phases */
+  .phase{margin-top:14px;padding:16px 18px;border-radius:16px;background:var(--tint);border:1px solid var(--tint-line)}
+  .phase + .phase{margin-top:12px}
+  .phase h3{font-size:16px;font-weight:800;color:var(--accent-ink);margin-bottom:8px}
+  ul{list-style:none}
+  li{position:relative;padding-right:20px;font-size:16px;color:var(--ink-soft)}
+  li + li{margin-top:5px}
+  li::before{content:"";position:absolute;right:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--accent-1),var(--accent-2))}
+
+  /* pricing */
+  .prices{display:grid;gap:10px;margin-top:6px}
+  .price{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;min-width:0;padding:14px 18px;border-radius:16px;background:var(--tint);border:1px solid var(--tint-line)}
+  .price-label{min-width:0;font-size:15.5px;font-weight:600;color:var(--ink)}
+  .price-label small{display:block;font-size:13px;font-weight:500;color:var(--ink-mute)}
+  .price-amt{flex:none;font-size:22px;font-weight:900;color:var(--accent-ink)}
+  .price-amt small{font-size:12.5px;font-weight:600;color:var(--ink-mute)}
+  .term{margin-top:16px;font-size:17px;font-weight:700;color:var(--ink)}
+  .term span{background:linear-gradient(135deg,var(--accent-1),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+  .price.promo{flex-direction:column;align-items:stretch;gap:2px;padding:10px 16px 10px;position:relative;border-color:rgba(0,220,140,.45);background:linear-gradient(145deg,rgba(0,200,120,.10),rgba(0,150,255,.08))}
+  .price .was{display:block;font-size:14px;font-weight:600;color:var(--ink-mute);text-decoration:line-through;text-decoration-color:#ff6060;text-align:left}
+  .plus-sign{font-size:16px;font-weight:700;line-height:1;color:var(--ink);margin:1px 0}
+  .promo-gift{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
+  .promo-gift svg{flex:none;width:20px;height:20px;color:var(--accent-2)}
+  .promo-gift b{font-weight:800}
+  .promo-gift em{font-style:normal;font-size:12.5px;color:var(--ink-soft)}
+  .promo-price{align-self:flex-end;text-align:left;direction:rtl}
+  .promo-price{display:flex;align-items:flex-end;gap:8px;margin-top:-2px}
+  .promo-price .np{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+  .promo-price .was{display:block;margin:0 0 1px;text-align:center;font-size:13px}
+  .promo-price small{padding-bottom:2px}
+  .price.promo .price-label small{margin-top:-1px}
+  .promo-price .np{line-height:1}
+  .note{margin-top:14px;padding:12px 16px;border-radius:12px;background:rgba(255,180,0,.10);border:1px solid rgba(255,180,0,.35);font-size:15px;color:#ffd77a}
+  .ph{background:rgba(255,215,0,.2);border-radius:4px;padding:0 4px;font-weight:700;color:#ffe27a}
+
+  /* details form */
+  @keyframes pulse{0%,100%{box-shadow:0 4px 28px rgba(0,150,255,.45)}50%{box-shadow:0 4px 40px rgba(0,212,255,.8)}}
+  .details{position:relative;overflow:hidden;margin-top:28px;padding:26px 28px 30px;border-radius:24px;background:linear-gradient(145deg,#151525,#0d0d1e);border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 0 60px rgba(0,150,255,.14),0 20px 50px rgba(0,0,0,.5)}
+  .lock{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;
+    background:rgba(10,10,22,.72);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);transition:opacity .5s,visibility .5s}
+  .lock svg{width:34px;height:34px;color:var(--accent-2)}
+  .lock b{font-size:18px;font-weight:800}
+  .lock span{font-size:14.5px;color:var(--ink-soft);max-width:300px}
+  .lock button{margin-top:4px;height:42px;padding:0 22px;border:0;border-radius:100px;cursor:pointer;font:inherit;font-size:15px;font-weight:800;color:#000;
+    background:linear-gradient(135deg,var(--accent-1),var(--accent-2));box-shadow:0 4px 22px rgba(0,150,255,.45)}
+  .details:not(.locked) .lock{opacity:0;visibility:hidden;pointer-events:none}
+  .details:not(.locked){animation:unlocked 1.2s ease-out}
+  @keyframes unlocked{0%{box-shadow:0 0 0 rgba(0,212,255,0)}30%{box-shadow:0 0 70px rgba(0,212,255,.45)}100%{box-shadow:0 0 60px rgba(0,150,255,.14),0 20px 50px rgba(0,0,0,.5)}}
+  .details h2{font-size:26px;font-weight:900;line-height:1.2}
+  .details-sub{margin:6px 0 20px;font-size:15px;color:var(--ink-mute)}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 14px}
+  .field.full{grid-column:1/-1}
+  .field label{display:block;font-size:13px;font-weight:600;color:rgba(255,255,255,.6);margin-bottom:6px}
+  .field input{width:100%;height:48px;padding:0 14px;border-radius:12px;font:inherit;font-size:16px;color:#fff;
     background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);outline:none;transition:border-color .2s,box-shadow .2s}
   .field input::placeholder{color:rgba(255,255,255,.3)}
   .field input:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(0,212,255,.18)}
   .field input[dir=ltr]{text-align:right}
   .field.err input{border-color:#ff6060}
-  .field .msg{display:none;font-size:12px;color:#ff6060;margin-top:4px}
+  .field .msg{display:none;font-size:12.5px;color:#ff7a7a;margin-top:5px}
   .field.err .msg{display:block}
-  .btn{margin-top:6px;height:50px;border:0;border-radius:100px;cursor:pointer;font:inherit;font-size:17px;font-weight:800;color:#000;
+  /* signature */
+  .sig-box{position:relative;height:180px;border-radius:14px;overflow:hidden;background:#fff;border:2px dashed rgba(0,150,255,.55);transition:border-color .2s,box-shadow .2s}
+  .sig-box.focus{border-style:solid;border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(0,212,255,.18)}
+  .field.err .sig-box{border-color:#ff6060}
+  .sig-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+  .sig-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none;font-size:15px;font-weight:600;color:#9aa6b8;transition:opacity .2s}
+  .sig-ph svg{width:20px;height:20px}
+  .sig-line{position:absolute;right:6%;left:6%;bottom:42px;height:1px;background:#d5dce8;pointer-events:none}
+  .sig-box.has .sig-ph{opacity:0}
+  .sig-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .sig-actions button{margin:0;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:100px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;
+    color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);transition:background .2s,border-color .2s}
+  .sig-actions button:hover{background:rgba(0,150,255,.18);border-color:rgba(0,212,255,.5)}
+  .sig-actions svg{width:16px;height:16px}
+  .sig-actions button:disabled{opacity:.4;cursor:default}
+  .submit-wrap{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px}
+  .submit-btn{width:100%;height:58px;border:0;border-radius:100px;cursor:pointer;font:inherit;font-size:19px;font-weight:900;color:#000;
     background:linear-gradient(135deg,var(--accent-1),var(--accent-2));box-shadow:0 4px 28px rgba(0,150,255,.45);transition:transform .15s,opacity .2s}
-  .btn:active{transform:scale(.97)}
-  .btn:disabled{opacity:.6;cursor:default}
+  .submit-btn:active:not(:disabled){transform:scale(.98)}
+  .submit-btn:disabled{opacity:.6;cursor:default}
+  .submit-btn.sending{animation:pulse 1.2s ease-in-out infinite}
+  .submit-err{display:none;font-size:14px;font-weight:600;color:#ff7a7a;text-align:center}
+  .submit-err.show{display:block}
+  @media (max-width:520px){.details{padding:22px 18px 24px;border-radius:20px}.fields{grid-template-columns:1fr}}
+  footer{margin-top:28px;text-align:center;font-size:13px;color:var(--ink-mute)}
 
-  /* 5. hero stats + client logos (same structure as story.tvprod.co.il) */
-  .hero{margin-top:64px}
-  .trust-row{display:flex;align-items:center;justify-content:center;border-top:1px solid rgba(255,255,255,.08);padding-top:36px}
-  .trust-item{flex:1;min-width:0;text-align:center;padding:0 12px}
-  .trust-item:not(:last-child){border-left:1px solid rgba(255,255,255,.08)}
-  .trust-num{font-size:32px;font-weight:900;line-height:1;margin-bottom:6px;direction:ltr;
-    background:linear-gradient(135deg,var(--accent-1),var(--accent-2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .trust-label{font-size:13px;font-weight:600;color:rgba(255,255,255,.45)}
-  .logos-title{margin:40px 0 28px;font-size:12px;font-weight:700;letter-spacing:3px;color:rgba(255,255,255,.3)}
-  .logos-marquee{overflow:hidden;direction:ltr;
-    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 90%,transparent 100%);
-    mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 90%,transparent 100%)}
-  .logos-track{display:flex;align-items:center;width:max-content;animation:logos-scroll 30s linear infinite}
-  /* every logo gets the identical box; artwork is fitted inside it */
-  .logo-item{flex:none;width:120px;height:64px;margin:0 14px;display:flex;align-items:center;justify-content:center}
-  .logo-item img{max-width:100%;max-height:100%;object-fit:contain;filter:brightness(0) invert(1);opacity:.55}
-  @keyframes logos-scroll{to{transform:translateX(-50%)}}
-  @media (prefers-reduced-motion:reduce){.logos-track{animation-duration:120s}}
-
-  /* 6. meet the team */
-  .about{margin-top:72px}
-  .about h2{font-size:32px;font-weight:900;line-height:1.1;margin-bottom:28px}
-  .people{display:grid;grid-template-columns:repeat(2,110px);justify-content:center;gap:16px}
-  .person-photo{aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#151525,#0d0d1e);
-    border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.25)}
-  .person-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
-  .person-photo svg{width:32px;height:32px}
-  .about-text{margin:32px auto 0;max-width:360px;font-size:16px;line-height:1.6;color:var(--text-soft)}
-  .hl{font-weight:800;background:linear-gradient(135deg,var(--accent-1),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .person-name{margin-top:10px;font-size:16px;font-weight:800;
-    background:linear-gradient(135deg,var(--accent-1),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
-
-  /* 7. contact CTA */
-  .contact{margin-top:72px}
-  .contact h2{font-size:26px;font-weight:900;line-height:1.15;margin-bottom:22px}
-  .wa-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 32px;border-radius:100px;text-decoration:none;
-    font-size:18px;font-weight:800;color:#052e16;background:#25d366;
-    box-shadow:0 4px 28px rgba(37,211,102,.4);transition:transform .15s}
-  .wa-btn:active{transform:scale(.97)}
-  .wa-btn svg{width:24px;height:24px;flex:none}
+  @media (max-width:520px){
+    h1{font-size:34px}
+    .doc-wrap{border-radius:20px}
+    .doc{height:min(65vh,520px)}
+    .doc-inner{padding:6px 16px 80px 14px}
+    .price{align-items:flex-start}
+  }
+.doc::-webkit-scrollbar{width:8px}
+  .doc::-webkit-scrollbar-thumb{background:rgba(0,150,255,.55);border-radius:8px}
+  .doc::-webkit-scrollbar-track{background:transparent}
 </style>
 </head>
 <body>
+<link rel="stylesheet" href="loader.css">
+<script src="loader.js"></script>
 <main>
-  <img class="logo" src="assets/logo-white-384.png" srcset="assets/logo-white-192.png 192w, assets/logo-white-288.png 288w, assets/logo-white-384.png 384w, assets/logo-white-576.png 576w" sizes="96px" alt="TV Production" width="1420" height="1090">
-  <h1>סרטון הדרכה<br><span>במתנה</span></h1>
+  <header>
+    <img class="logo" src="assets/logo-white-384.png" alt="TV Production" width="1420" height="1090">
+    <h1>הסכם <span class="grad">TV360</span></h1>
+    <p class="tagline"><span>הגיע הזמן לסגור מעגל</span><svg class="ic360" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <defs><linearGradient id="g360" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0096ff"/><stop offset="1" stop-color="#00d4ff"/></linearGradient></defs>
+        <path d="M41 24a17 17 0 1 1-5-12" stroke="url(#g360)" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M37.5 4.5l-.8 8.2-8-1.6" stroke="url(#g360)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="24" y="28" text-anchor="middle" font-family="Heebo,sans-serif" font-size="12.5" font-weight="900" fill="#fff">360°</text>
+      </svg></p>
+    <p class="pillars"><span>הפקה</span><i>|</i><span>שיווק</span><i>|</i><span>הצלחה</span></p>
+  </header>
 
-  <p class="lead"><span class="red">אם הוצאת לא מעט כסף על קידום ממומן שלא הביא את התוצאות שציפית לקבל...</span><br><span class="hl lead-big">הסרטון הזה בול בשבילך !</span></p>
+  <p class="read-note">אנא קראו את ההסכם בעיון, לאחר הקריאה תוכלו למלא פרטים ולחתום</p>
+  <div class="doc-wrap" id="docWrap">
+  <article class="doc" id="agreement"><div class="doc-inner">
 
-  <div class="video-wrap locked" id="videoWrap">
-    <div class="video-slot" id="videoSlot">
-      <img class="cover" id="cover" alt="" src="https://picsum.photos/seed/tvprod/540/960">
-      <button class="play" id="playBtn" type="button" aria-label="נגן סרטון">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>
-      </button>
-    </div>
-    <div class="gate">
-      <form class="form" id="leadForm" novalidate>
-        <p class="form-title">מלאו את הפרטים בכדי לצפות בסרטון הדרכה</p>
-        <div class="field"><label for="fullName">שם מלא</label><input id="fullName" name="fullName" autocomplete="name" placeholder="ישראל ישראלי"><div class="msg">נא להזין שם פרטי ושם משפחה</div></div>
-        <div class="field"><label for="phone">טלפון נייד</label><input id="phone" name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="050-0000000"><div class="msg">נא להזין מספר נייד תקין בן 10 ספרות</div></div>
-        <div class="field"><label for="email">אימייל</label><input id="email" name="email" type="email" inputmode="email" dir="ltr" autocomplete="email" placeholder="name@email.com"><div class="msg">נא להזין כתובת אימייל תקינה</div></div>
-        <button class="btn" type="submit">לחצו כאן לצפייה</button>
-      </form>
-    </div>
+    <section class="clause">
+      <div class="clause-head"><h2>מהות ההסכם</h2></div>
+      <p>הלקוח מזמין מבית ההפקה שירותי שיווק, הפקה וניהול במסלול "TV360", ובית ההפקה מסכים לספק שירותים אלו בהתאם למפורט להלן.</p>
+    </section>
+
+    <section class="clause">
+      <div class="clause-head"><h2>פירוט השירותים</h2></div>
+      <div class="phase">
+        <h3>שלב א' – תקופת הקמה, חודשים 1-2</h3>
+        <ul>
+          <li>פגישות היכרות ובניית אסטרטגיה מלאה.</li>
+          <li>בניית עמוד נחיתה והקמת אוטומציות.</li>
+          <li>הקמת קמפיין ממומן והקמת מערך סושיאל.</li>
+          <li>הפקת 5 סרטונים (קריאייטיב, יום צילומים ויצירת 5 סרטונים שיווקיים לעסק).</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <h3>שלב ב' – ניהול שוטף, חודשים 3-6</h3>
+        <ul>
+          <li>הפקת 5 סרטונים מדי חודש.</li>
+          <li>ניהול שוטף של הרשתות החברתיות (סושיאל) וקידום ממומן.</li>
+          <li>תחזוקה שוטפת והגשת דוח ביצועים חודשי.</li>
+        </ul>
+      </div>
+      <p class="term"><span>תקופת השירות:</span> חצי שנתי (6 חודשים)</p>
+    </section>
+
+    <section class="clause">
+      <div class="clause-head"><h2>תמורה ותנאי תשלום</h2></div>
+      <div class="prices">
+        <div class="price"><span class="price-label">שלב ההקמה<small>חודשים 1-2</small></span><span class="price-amt">5,900 ₪ <small>+ מע"מ לחודש</small></span></div>
+        <div class="price"><span class="price-label">שלב הניהול<small>חודשים 3-6</small></span><span class="price-amt">4,500 ₪ <small>+ מע"מ לחודש</small></span></div>
+        <div class="price promo">
+          <span class="price-label">חצי שנה נוספת (לא כלול בהסכם הנוכחי)<small>מהחודש השביעי ואילך</small></span>
+          <div class="plus-sign">+</div>
+          <div class="promo-gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M7.5 8a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 1 1 0 5"/></svg><span><b>סרטון תדמית במתנה</b> <em>בשווי התחלתי של 10,000 ₪</em></span></div>
+          <span class="price-amt promo-price"><span class="np"><s class="was">4,500 ₪</s><span>4,200 ₪</span></span><small>+ מע"מ לחודש</small></span>
+        </div>
+      </div>
+      <div class="note"><strong>הבהרה:</strong> תקציב שיווק (התשלום לפלטפורמות הפרסום עצמן) אינו כלול בסכומים אלו וישולם ישירות על ידי הלקוח.</div>
+      <p style="margin-top:14px">התשלום לבית ההפקה יתבצע בכל 1 או 11 לחודש (לפי בקשת הלקוח) באמצעות הוראת קבע בחשבון הבנק / הוראת קבע בכרטיס אשראי / סליקת אשראי.</p>
+    </section>
+
+    <section class="clause">
+      <div class="clause-head"><h2>תקופת ההסכם וסיום התקשרות</h2></div>
+      <ul>
+        <li>ההתקשרות בנויה במחזורי פעילות של 6 חודשים.</li>
+        <li><strong>חלון יציאה:</strong> ללקוח או לבית ההפקה עומדת הזכות לסיים את ההתקשרות בנקודת יציאה הנפתחת כל 6 חודשים. יש להודיע על סיום ההתקשרות לפחות <strong>30 ימים</strong> לפני מועד חלון היציאה.</li>
+      </ul>
+    </section>
+
+    <section class="clause">
+      <div class="clause-head"><h2>התחייבויות הלקוח</h2></div>
+      <p>הלקוח מתחייב לספק לבית ההפקה את כל החומרים, הגישות למערכות והאישורים הנדרשים בזמן סביר, וכן לשתף פעולה על מנת לאפשר את ביצוע העבודה באופן מיטבי.</p>
+    </section>
+
+    <section class="clause">
+      <div class="clause-head"><h2>זכויות יוצרים</h2></div>
+      <p>בכפוף לתשלום המלא, כל התוצרים הסופיים (סרטונים, עמודי נחיתה וקריאייטיב) שיופקו וימסרו ללקוח יהיו בבעלותו המלאה.</p>
+    </section>
+
+  </div></article>
+  <div class="fade"></div>
+  <button class="hint" id="hint" type="button"><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><span id="hintText">גללו לקריאת ההסכם</span><span class="pct" id="pct">0%</span></button>
   </div>
 
-  <section class="hero">
-    <div class="trust-row">
-      <div class="trust-item"><div class="trust-num" data-count="200" data-suffix="+">200+</div><div class="trust-label">לקוחות מרוצים</div></div>
-      <div class="trust-item"><div class="trust-num" data-count="6" data-suffix="">6</div><div class="trust-label">שנות ניסיון</div></div>
-      <div class="trust-item"><div class="trust-num" data-count="1000" data-suffix="+">1,000+</div><div class="trust-label">פרויקטים</div></div>
+  <section class="details locked" id="details">
+    <div class="lock" id="lock">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <b>קודם קוראים ומאשרים את ההסכם</b>
+      <span>גללו עד סוף ההסכם ולחצו על "קראתי והבנתי את ההסכם" כדי לפתוח את מילוי הפרטים.</span>
+      <button type="button" id="toAgreement">לקריאת ההסכם</button>
     </div>
-    <div class="logos-title">עסקים שכבר עובדים איתנו</div>
-    <div class="logos-marquee">
-      <div class="logos-track" id="logosTrack"><div class="logo-item"><img src="assets/clients/logo-client-01.png" alt="" loading="lazy"></div><div class="logo-item"><img src="assets/clients/logo-client-02.png" alt="" loading="lazy"></div><div class="logo-item"><img src="assets/clients/logo-client-03.png" alt="" loading="lazy"></div><div class="logo-item"><img src="assets/clients/logo-client-04.png" alt="" loading="lazy"></div><div class="logo-item"><img src="assets/clients/logo-client-05.png" alt="" loading="lazy"></div><div class="logo-item"><img src="assets/clients/logo-client-06.png" alt="" loading="lazy"></div><div class="logo-item"><img src="assets/clients/logo-client-07.png" alt="" loading="lazy"></div><div class="logo-item"><img src="assets/clients/logo-client-08.png" alt="" loading="lazy"></div><div class="logo-item"><img src="assets/clients/logo-client-09.png" alt="" loading="lazy"></div><div class="logo-item"><img src="assets/clients/logo-client-10.png" alt="" loading="lazy"></div><div class="logo-item"><img src="assets/clients/logo-client-11.png" alt="" loading="lazy"></div></div>
+    <div class="details-head">
+      <h2 class="grad">יוצאים לדרך !</h2>
+      <p class="details-sub">נא למלא את הפרטים המלאים של מי שחותם על ההסכם.</p>
     </div>
+    <form class="fields" id="detailsForm" novalidate inert>
+      <div class="field"><label for="fullName">שם מלא</label><input id="fullName" name="fullName" autocomplete="name" placeholder="ישראל ישראלי"><div class="msg">נא להזין שם פרטי ושם משפחה אמיתיים (אותיות בלבד)</div></div>
+      <div class="field"><label for="business">שם העסק</label><input id="business" name="business" autocomplete="organization" placeholder="שם העסק"><div class="msg">נא להזין שם עסק תקין</div></div>
+      <div class="field"><label for="taxId">מספר ת.ז / ח.פ</label><input id="taxId" name="taxId" inputmode="numeric" dir="ltr" maxlength="9" placeholder="000000000"><div class="msg">מספר ת.ז / ח.פ לא תקין, בדקו שוב</div></div>
+      <div class="field"><label for="phone">טלפון נייד</label><input id="phone" name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="050-0000000"><div class="msg">נא להזין מספר נייד תקין בן 10 ספרות</div></div>
+      <div class="field full"><label for="email">מייל</label><input id="email" name="email" type="email" inputmode="email" dir="ltr" autocomplete="email" placeholder="name@email.com"><div class="msg">נא להזין כתובת מייל תקינה</div></div>
+      <div class="field full" id="sigField">
+        <label>חתימה</label>
+        <div class="sig-box" id="sigBox">
+          <canvas id="sigCanvas" aria-label="תיבת חתימה"></canvas>
+          <div class="sig-line"></div>
+          <div class="sig-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l3.5-.8L19 7.7a2.1 2.1 0 0 0-3-3L3.8 17z"/><path d="M14 6l3 3"/></svg>חתמו כאן באצבע או בעכבר</div>
+        </div>
+        <div class="sig-actions">
+          <button type="button" id="sigClear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>ניקוי חתימה</button>
+        </div>
+        <div class="msg" id="sigMsg">נא לחתום בתיבה</div>
+      </div>
+      <div class="submit-wrap">
+        <button class="submit-btn" id="submitBtn" type="submit">יוצאים לדרך !</button>
+        <p class="submit-err" id="submitErr" role="alert">משהו השתבש בשליחה. נסו שוב בעוד רגע.</p>
+      </div>
+    </form>
   </section>
 
-  <section class="about">
-    <h2>נעים להכיר !</h2>
-    <div class="people">
-      <!-- Right (first in RTL) -->
-      <figure>
-        <div class="person-photo"><img src="assets/gal.jpg" alt="גל אורן" width="400" height="533" loading="lazy"></div>
-        <figcaption class="person-name">גל אורן</figcaption>
-      </figure>
-      <!-- Left -->
-      <figure>
-        <div class="person-photo"><img src="assets/tal.jpg" alt="טל וייסמן" width="400" height="533" loading="lazy"></div>
-        <figcaption class="person-name">טל וייסמן</figcaption>
-      </figure>
-    </div>
-    <p class="about-text">הקמנו את בית ההפקה<br><span class="hl">טי וי פרודקשיין</span><br>במטרה ברורה:<br>לעזור לכל בעל/ת עסק להשיג את המטרות העסקיות שלהם בעזרת <span class="hl">סרטונים</span>.</p>
-  </section>
+  <!-- NEXT: approval checkbox, signature pad and submit button go here -->
+  <!-- STEP 3: approval form (full name, ID, mobile, email, checkbox, signature pad) goes here -->
 
-  <section class="contact">
-    <h2>רוצים לשמוע עוד?</h2>
-    <a class="wa-btn" href="https://wa.me/message/E5H2UNDYGIULI1" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.5A9.9 9.9 0 1 0 12.04 2zm5.8 14.1c-.25.7-1.45 1.35-2 1.4-.5.05-1.15.07-1.85-.12-.43-.13-.98-.32-1.68-.62-2.96-1.28-4.9-4.27-5.05-4.47-.15-.2-1.2-1.6-1.2-3.05s.75-2.16 1.02-2.45c.27-.3.58-.37.78-.37h.56c.18 0 .42-.07.65.5.25.6.85 2.07.92 2.22.08.15.13.32.03.52-.1.2-.15.32-.3.5l-.45.52c-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.13 1 2.1 1.33 2.4 1.48.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.82 2.02.97.3.15.5.22.57.35.08.12.08.72-.17 1.4z"/></svg>
-      דברו איתנו ב-WhatsApp
-    </a>
-  </section>
+  <footer>© TV Production</footer>
 </main>
 <script>
-  // TODO: set to the real endpoint (webhook / Google Sheets / CRM). Empty = no network call, form just unlocks the video.
-  const FORM_ENDPOINT = "";
-  // Put the real video URL here (mp4 file, e.g. "assets/video.mp4"). Empty = play button does nothing yet.
-  const VIDEO_SRC = "";
-  const KEY = "tv_lead_unlocked";
-  const wrap = document.getElementById("videoWrap");
-  const form = document.getElementById("leadForm");
-  const unlock = () => wrap.classList.remove("locked");
-  // Add ?reset to the URL to bring the form back while testing
-  try { if (location.search.includes("reset")) localStorage.removeItem(KEY); } catch (e) {}
-  try { if (localStorage.getItem(KEY)) unlock(); } catch (e) {}
+  const wrap=document.getElementById("docWrap"),doc=document.getElementById("agreement"),
+        pct=document.getElementById("pct"),txt=document.getElementById("hintText");
+  let read=false;
+  function upd(){
+    const max=doc.scrollHeight-doc.clientHeight, p=max>0?Math.min(doc.scrollTop/max,1):1;
+    pct.textContent=Math.round(p*100)+"%";
+    if(p>=.98&&!read){read=true;wrap.classList.add("done");txt.textContent="קראתי והבנתי את ההסכם";document.dispatchEvent(new CustomEvent("agreement-read"));}
+  }
+  doc.addEventListener("scroll",upd,{passive:true});
+  document.getElementById("hint").addEventListener("click",()=>{ if(!read) doc.scrollBy({top:doc.clientHeight*.8,behavior:"smooth"}); });
+  upd();
+</script>
 
-  const rules = {
-    // at least 2 words, each 2+ letters (Hebrew/Latin, may include ' or -), not one letter repeated ("אאא בבב")
-    fullName: v => {
-      const words = v.trim().split(/\s+/);
-      return words.length >= 2 && words.every(w => /^[A-Za-zא-ת][A-Za-zא-ת'"׳״-]+$/.test(w) && !/^(.)\1+$/.test(w));
-    },
-    // Israeli mobile: 10 digits starting 05, not a repeated digit / obvious sequence
-    phone: v => {
-      let d = v.replace(/[\s\-().]/g, "").replace(/^\+?972/, "0");
-      return /^05\d{8}$/.test(d) && !/^(\d)\1+$/.test(d.slice(2)) && !/0123456|1234567|2345678|3456789/.test(d);
-    },
-    // local@domain.tld — no spaces, no consecutive/leading/trailing dots, TLD of 2+ letters
-    email: v => /^[A-Za-z0-9](?:[A-Za-z0-9._%+-]*[A-Za-z0-9])?@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/.test(v.trim()) && !/\.\./.test(v)
+<script>
+  const detailsForm=document.getElementById("detailsForm");
+  const JUNK=/^(test|testing|tester|asdf|asd|qwerty|qwe|xxx|abc|abcd|none|null|no|name|fake|aaa|bbb|בדיקה|בדיקות|טסט|טסטים|בדוק|אבגד|אבג|ללל|כלום|אין|שם|פרטי|משפחה|לא|בלה|בלבלבל|אאא|ססס|אמא|אבא|פלוני|אלמוני)$/i;
+  const allSame=w=>/^(.)\1*$/.test(w);                 // "אאא"
+  const run3=w=>/(.)\1\1/.test(w);                     // 3 identical letters in a row
+  const wordOk=w=>/^(?:[א-ת]+(?:['׳"״-][א-ת]+)*|[A-Za-z]+(?:['-][A-Za-z]+)*)$/.test(w)   // one alphabet per word
+                  && w.replace(/['׳"״-]/g,"").length>=2 && !allSame(w) && !run3(w) && !JUNK.test(w) && w.length<=20;
+  const israeliId=d=>{                                 // Israeli ID / company number check digit
+    d=d.padStart(9,"0"); if(/^0+$/.test(d))return false;
+    let sum=0; for(let i=0;i<9;i++){let n=+d[i]*(i%2?2:1); if(n>9)n-=9; sum+=n;} return sum%10===0;
   };
-  form.addEventListener("submit", async e => {
+  const rules={
+    // first name + last name: 2–4 words, letters only, no junk / repeated letters / placeholder names
+    fullName:v=>{
+      const words=v.trim().split(/\s+/);
+      if(words.length<2||words.length>4)return false;
+      if(!words.every(wordOk))return false;
+      if(new Set(words.map(w=>w.toLowerCase())).size<words.length)return false;      // same word twice
+      if(/^ישראל ישראלי$/.test(words.join(" ")))return false;                          // placeholder
+      return true;
+    },
+    // business name: has real letters, not only digits/symbols, not junk
+    business:v=>{
+      const t=v.trim(); const letters=t.replace(/[^A-Za-zא-ת]/g,"");
+      return t.length>=2&&t.length<=60&&letters.length>=3&&!allSame(letters)&&!run3(letters)&&!JUNK.test(t);
+    },
+    // ת.ז / ח.פ: 8–9 digits + valid check digit
+    taxId:v=>{const d=v.replace(/\D/g,"");return /^\d{8,9}$/.test(d)&&israeliId(d);},
+    // Israeli mobile: 05X + 7 digits, not repeated / sequential
+    phone:v=>{const d=v.replace(/[\s\-().]/g,"").replace(/^\+?972/,"0");return /^05\d{8}$/.test(d)&&!/^(\d)\1+$/.test(d.slice(2))&&!/(\d)\1{5}/.test(d)&&!/0123456|1234567|2345678|3456789|9876543|8765432/.test(d);},
+    // email: valid shape, not a throw-away / example domain, local part not junk
+    email:v=>{
+      const t=v.trim().toLowerCase();
+      if(!/^[a-z0-9](?:[a-z0-9._%+-]*[a-z0-9])?@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(t)||/\.\./.test(t))return false;
+      const [loc,dom]=t.split("@");
+      if(/^(example|test|mailinator|tempmail|10minutemail|guerrillamail|yopmail|trashmail)\./.test(dom)||dom==="email.com")return false;
+      if(/^(test|asdf|qwerty|aaa+|xxx+|abc|none|no|fake|a|aa)$/.test(loc)||/^(.)\1+$/.test(loc))return false;
+      return true;
+    }
+  };
+  const Signature=(()=>{
+    const box=document.getElementById("sigBox"),cv=document.getElementById("sigCanvas"),ctx=cv.getContext("2d"),
+          field=document.getElementById("sigField");
+    let has=false,drawing=false,last=null,mid=null,saved=null,cssW=0,cssH=0;
+    const INK="#0a2a66";
+    const setHas=v=>{has=v;box.classList.toggle("has",v);if(v)field.classList.remove("err");};
+    function style(){ctx.lineWidth=2.6;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle=INK;}
+    function fit(){
+      const r=box.getBoundingClientRect();if(!r.width)return;
+      if(Math.round(r.width)===cssW&&Math.round(r.height)===cssH)return;
+      const snap=has?cv.toDataURL():null,dpr=Math.max(window.devicePixelRatio||1,1);
+      cssW=Math.round(r.width);cssH=Math.round(r.height);
+      cv.width=cssW*dpr;cv.height=cssH*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.fillStyle="#fff";ctx.fillRect(0,0,cssW,cssH);style();
+      if(snap){const im=new Image();im.onload=()=>{ctx.drawImage(im,0,0,cssW,cssH);};im.src=snap;}
+    }
+    const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+    cv.addEventListener("pointerdown",e=>{
+      if(e.pointerType==="mouse"&&e.button!==0)return;
+      fit();cv.setPointerCapture(e.pointerId);drawing=true;box.classList.add("focus");
+      last=pt(e);mid=last;ctx.beginPath();ctx.arc(last.x,last.y,ctx.lineWidth/2,0,Math.PI*2);ctx.fillStyle=INK;ctx.fill();setHas(true);e.preventDefault();
+    });
+    cv.addEventListener("pointermove",e=>{
+      if(!drawing)return;
+      const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+      for(const ev of (evs.length?evs:[e])){
+        const p=pt(ev),m={x:(last.x+p.x)/2,y:(last.y+p.y)/2};
+        ctx.beginPath();ctx.moveTo(mid.x,mid.y);ctx.quadraticCurveTo(last.x,last.y,m.x,m.y);ctx.stroke();
+        last=p;mid=m;
+      }
+      e.preventDefault();
+    });
+    const end=()=>{if(!drawing)return;drawing=false;box.classList.remove("focus");};
+    ["pointerup","pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,end));
+    function clear(){cssW=0;cssH=0;has=false;fit();ctx.fillStyle="#fff";ctx.fillRect(0,0,cssW,cssH);setHas(false)}
+    document.getElementById("sigClear").addEventListener("click",clear);
+    new ResizeObserver(fit).observe(box);fit();
+    return{has:()=>has,dataURL:()=>has?cv.toDataURL("image/png"):"",clear};
+  })();
+  const detailsBox=document.getElementById("details");
+  const setLocked=l=>{detailsBox.classList.toggle("locked",l);detailsForm.toggleAttribute("inert",l);[...detailsForm.elements].forEach(i=>i.disabled=l);};
+  setLocked(true);
+  const hintBtn=document.getElementById("hint"),hintTxt=document.getElementById("hintText"),docWrapEl=document.getElementById("docWrap");
+  hintBtn.addEventListener("click",()=>{
+    if(!docWrapEl.classList.contains("done")||docWrapEl.classList.contains("confirmed"))return;   // before the end: the scroll handler runs instead
+    docWrapEl.classList.add("confirmed");
+    hintTxt.textContent="אישרתי שקראתי והבנתי את ההסכם";
+    setLocked(false);
+    document.dispatchEvent(new CustomEvent("agreement-confirmed"));
+    setTimeout(()=>detailsBox.scrollIntoView({behavior:"smooth",block:"center"}),350);
+  });
+  document.getElementById("toAgreement").addEventListener("click",()=>document.getElementById("docWrap").scrollIntoView({behavior:"smooth",block:"center"}));
+
+  // ---- submit ----
+  // TODO (Drive step): set to the Google Apps Script web-app URL. Empty = demo mode: nothing is sent, the flow just completes.
+  const FORM_ENDPOINT="";
+  const AGREEMENT_VERSION="TV360-v1";
+  const submitBtn=document.getElementById("submitBtn"),submitErr=document.getElementById("submitErr");
+  let sending=false,sent=false;
+  detailsForm.addEventListener("submit",async e=>{
     e.preventDefault();
-    let ok = true;
-    for (const [name, test] of Object.entries(rules)) {
-      const input = form.elements[name], good = test(input.value);
-      input.closest(".field").classList.toggle("err", !good);
-      if (!good) ok = false;
-    }
-    if (!ok) return form.querySelector(".err input").focus();
-    const btn = form.querySelector(".btn"); btn.disabled = true;
-    const data = Object.fromEntries(new FormData(form));
-    if (FORM_ENDPOINT) {
-      try { await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); } catch (e) {}
-    }
-    try { localStorage.setItem(KEY, "1"); } catch (e) {}
-    unlock();
+    if(sending||sent||detailsBox.classList.contains("locked"))return;
+    submitErr.classList.remove("show");
+    if(!validateDetails())return;
+    const v=n=>detailsForm.elements[n].value.trim();
+    const payload={
+      fullName:v("fullName"),business:v("business"),taxId:v("taxId").replace(/\D/g,""),
+      phone:v("phone"),email:v("email").toLowerCase(),
+      signature:Signature.dataURL(),
+      agreementVersion:AGREEMENT_VERSION,confirmedRead:true,
+      submittedAt:new Date().toISOString(),userAgent:navigator.userAgent,pageUrl:location.href.split("?")[0]
+    };
+    sending=true;submitBtn.disabled=true;submitBtn.classList.add("sending");submitBtn.textContent="שולחים...";
+    try{
+      if(FORM_ENDPOINT){
+        const res=await fetch(FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+        if(!res.ok)throw new Error("HTTP "+res.status);
+      }else{
+        console.log("[demo mode - nothing sent]",{...payload,signature:payload.signature.slice(0,40)+"..."});
+      }
+      sent=true;
+      try{sessionStorage.setItem("tv360_name",payload.fullName.split(" ")[0]);}catch(e){}
+      submitBtn.textContent="עוברים לדף הבא...";
+      location.href="thanks.html";
+    }catch(err){
+      console.error(err);
+      submitErr.classList.add("show");
+      submitBtn.disabled=false;submitBtn.classList.remove("sending");submitBtn.textContent="יוצאים לדרך !";
+    }finally{sending=false;}
   });
-  document.getElementById("playBtn").addEventListener("click", () => {
-    if (!VIDEO_SRC) return;
-    const v = document.createElement("video");
-    Object.assign(v, { src: VIDEO_SRC, controls: true, autoplay: true, playsInline: true });
-    document.getElementById("videoSlot").replaceChildren(v);
+  function validateDetails(){
+    if(detailsBox.classList.contains("locked"))return false;
+    let ok=true;
+    for(const [n,t] of Object.entries(rules)){const i=detailsForm.elements[n],g=t(i.value);i.closest(".field").classList.toggle("err",!g);if(!g)ok=false;}
+    const sigOk=Signature.has();
+    document.getElementById("sigField").classList.toggle("err",!sigOk);
+    if(!sigOk)ok=false;
+    if(!ok){const f=detailsForm.querySelector(".err input");f?f.focus():document.getElementById("sigField").scrollIntoView({behavior:"smooth",block:"center"});}
+    return ok;
+  }
+  detailsForm.addEventListener("input",e=>{
+    if(e.target.name==="taxId")e.target.value=e.target.value.replace(/\D/g,"");
+    e.target.closest(".field")?.classList.remove("err");
   });
-  form.addEventListener("input", e => e.target.closest(".field")?.classList.remove("err"));
-
-  // count-up for the hero stats when they scroll into view
-  const io = new IntersectionObserver(entries => entries.forEach(en => {
-    if (!en.isIntersecting) return;
-    io.unobserve(en.target);
-    const el = en.target, end = +el.dataset.count, suf = el.dataset.suffix || "";
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t0 = performance.now(), dur = 1800;
-    const tick = t => { const p = Math.min((t - t0) / dur, 1), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
-      el.textContent = (end >= 1000 ? v.toLocaleString("en-US") : v) + suf; if (p < 1) requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
-  }), { threshold: .5 });
-  document.querySelectorAll(".trust-num").forEach(b => io.observe(b));
-
-  // duplicate the logos once so the -50% marquee loops seamlessly
-  const track = document.getElementById("logosTrack");
-  track.append(...[...track.children].map(n => n.cloneNode(true)));
-
 </script>
 </body>
 </html>

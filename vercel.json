@@ -1,5 +1,5 @@
 {
-  "rewrites": [
-    { "source": "/", "destination": "/agreement.html" }
+  "redirects": [
+    { "source": "/agreement.html", "destination": "/", "permanent": false }
   ]
 }
