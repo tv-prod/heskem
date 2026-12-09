@@ -74,6 +74,7 @@ function createSignedCopy_(d) {
 
   const folder = DriveApp.getFolderById(FOLDER_ID);
   const copy = DriveApp.getFileById(TEMPLATE_ID).makeCopy(name, folder);
+  try {
   const doc = DocumentApp.openById(copy.getId());
   const body = doc.getBody();
 
@@ -101,7 +102,8 @@ function createSignedCopy_(d) {
   const proto = findParagraph_(body, 'ולראיה');
   const add = text => {
     const p = proto ? body.appendParagraph(proto.copy()) : body.appendParagraph('');
-    p.setText(text).setBold(false);
+    p.setText(text);
+    p.setBold(false);
     return p;
   };
   body.appendPageBreak();
@@ -125,6 +127,10 @@ function createSignedCopy_(d) {
     pdfId = folder.createFile(pdf).getId();
   }
   return { docId: copy.getId(), pdfId: pdfId, name: name };
+  } catch (err) {
+    try { copy.setTrashed(true); } catch (x) {}   // לא משאירים עותק חלקי בתיקייה
+    throw err;
+  }
 }
 
 // ===== עזרים =====
