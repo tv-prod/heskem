@@ -9,7 +9,7 @@
 const TEMPLATE_ID = '14fINh_lnpF5UmjilV8ctQPBqT7WJ5Vmv1ZKVC_ByyMw'; // ההסכם המקורי
 const FOLDER_ID   = '1nAL3HSufGWwZ_GfCoy2R7vJGAJdmgxr7';                            // התיקייה שבה יישמרו העותקים
 const SAVE_PDF    = true;                                            // לשמור גם PDF לצד ה-Docs
-const SCRIPT_VERSION = 'v3-fixed-setBold';
+const SCRIPT_VERSION = 'v4-client-sig-only';
 const NOTIFY_EMAIL = '';                                             // אופציונלי: מייל להתראה על כל הסכם חדש
 const MAX_SIGNATURE_CHARS = 800000;                                  // הגנה מפני בקשות ענקיות
 
@@ -93,7 +93,13 @@ function createSignedCopy_(d) {
   let par = hit.getElement();
   while (par.getType() !== DocumentApp.ElementType.PARAGRAPH && par.getParent()) par = par.getParent();
   par = par.asParagraph();
-  par.replaceText('\\(חתימה וחותמת\\)', esc_(d.fullName + ' – ' + d.business));
+  // מחליפים רק את "(חתימה וחותמת)" שאחרי "שם הלקוח + שם העסק" – לא את זו של בית ההפקה
+  const sigHit = body.findText('\\(חתימה וחותמת\\)', hit);
+  if (!sigHit) throw new Error('client signature placeholder not found in template');
+  const sigText = sigHit.getElement().asText();
+  const from = sigHit.getStartOffset(), to = sigHit.getEndOffsetInclusive();
+  sigText.deleteText(from, to);
+  sigText.insertText(from, d.fullName + ' – ' + d.business);
   const idx = body.getChildIndex(par);
   const sigPar = body.insertParagraph(idx + 1, '');
   const img = sigPar.appendInlineImage(sigBlob);
