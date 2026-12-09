@@ -9,7 +9,7 @@
 const TEMPLATE_ID = '14fINh_lnpF5UmjilV8ctQPBqT7WJ5Vmv1ZKVC_ByyMw'; // ההסכם המקורי
 const FOLDER_ID   = '1nAL3HSufGWwZ_GfCoy2R7vJGAJdmgxr7';                            // התיקייה שבה יישמרו העותקים
 const SAVE_PDF    = false;                                           // לשמור גם PDF לצד ה-Docs
-const SCRIPT_VERSION = 'v7-visible-test-signature';
+const SCRIPT_VERSION = 'v8-version-in-doGet';
 const SAVE_SIGNATURE_PNG = false;                                    // לשמור גם את החתימה כקובץ תמונה נפרד
 const NOTIFY_EMAIL = '';                                             // אופציונלי: מייל להתראה על כל הסכם חדש
 const MAX_SIGNATURE_CHARS = 800000;                                  // הגנה מפני בקשות ענקיות
@@ -32,7 +32,7 @@ function doPost(e) {
 }
 
 // בדיקה ידנית בדפדפן: מציג שהסקריפט חי (לא יוצר כלום)
-function doGet() { return json_({ ok: true, service: 'tv360-agreements' }); }
+function doGet() { return json_({ ok: true, service: 'tv360-agreements', version: SCRIPT_VERSION, savePdf: SAVE_PDF }); }
 
 // ===== ולידציה =====
 function parseAndValidate_(e) {
