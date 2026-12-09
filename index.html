@@ -406,7 +406,7 @@
 
   // ---- submit ----
   // TODO (Drive step): set to the Google Apps Script web-app URL. Empty = demo mode: nothing is sent, the flow just completes.
-  const FORM_ENDPOINT="";
+  const FORM_ENDPOINT="https://script.google.com/macros/s/AKfycbwlYpNF2rXKOqBF__E0SF7rDpvXz3tv1PKnuA5kYmA6Yl23IxTlLSti9MQBJZIus2eGzA/exec";
   const AGREEMENT_VERSION="TV360-v1";
   const submitBtn=document.getElementById("submitBtn"),submitErr=document.getElementById("submitErr");
   let sending=false,sent=false;
@@ -428,6 +428,8 @@
       if(FORM_ENDPOINT){
         const res=await fetch(FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
         if(!res.ok)throw new Error("HTTP "+res.status);
+        const out=await res.json();
+        if(!out||out.ok!==true)throw new Error("server: "+(out&&out.error));
       }else{
         console.log("[demo mode - nothing sent]",{...payload,signature:payload.signature.slice(0,40)+"..."});
       }
