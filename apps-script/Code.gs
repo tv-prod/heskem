@@ -9,7 +9,7 @@
 const TEMPLATE_ID = '14fINh_lnpF5UmjilV8ctQPBqT7WJ5Vmv1ZKVC_ByyMw'; // ההסכם המקורי
 const FOLDER_ID   = '1nAL3HSufGWwZ_GfCoy2R7vJGAJdmgxr7';                            // התיקייה שבה יישמרו העותקים
 const SAVE_PDF    = false;                                           // לשמור גם PDF לצד ה-Docs
-const SCRIPT_VERSION = 'v6-single-doc';
+const SCRIPT_VERSION = 'v7-visible-test-signature';
 const SAVE_SIGNATURE_PNG = false;                                    // לשמור גם את החתימה כקובץ תמונה נפרד
 const NOTIFY_EMAIL = '';                                             // אופציונלי: מייל להתראה על כל הסכם חדש
 const MAX_SIGNATURE_CHARS = 800000;                                  // הגנה מפני בקשות ענקיות
@@ -172,7 +172,7 @@ function notify_(d, r) {
 
 // הרצה ידנית אחת (מתוך העורך) כדי לאשר הרשאות ולבדוק שהכול עובד – ללא טופס
 function testRun() {
-  const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAACMCAYAAABS3P+YAAAFg0lEQVR42u3dSY7VShBAUeqpZiyCdbIC1skiGJtRSWDZz112kXHOrPgS/LLTvg77NR/LsnwDgKteNgEAAgKAgAAgIAAICAAICAACAoCAACAgAAgIAAgIAAICgIAAICAACAgACAgAAgKAgAAgIAAICAAICAACAoCAACAgAAgIAAgIAAICgIAAICAACAgACAgAAgKAgAAgIAAICAAICABNfNoE/Xz/8XNZ/9mf378+bBkggo9lWWyFAcKxR1AAAeFyPIQEGJlnIIHCczc+ADV4BtLZerI4isTXfzeRAALCraAICdCbZyANrWNw5eT/bjIREaAHz0ACTSZ7ofBsBBAQbodERAAB4XRIRAToyUP04BFZR+Pfnz0bmc+T52hgAuFwEjGRzBmOrf3p/UGYQCg+iWAysVWozct4JzvAfUBjjvVTYkKFp9zCgqBT55k4uMWFgPDoitMJZN7pVUjoyS2shgf+0Ym+9r/tdsZ8ARlx7THm2qmx300glXZa7wPYJGIS9ckFzkG1/x0BCbjTRISnIXFLCwEZ+DbD1avC1hFx8sgXkggXPQiIeKyC0SMcZ08e9p6IWAu5972AdAzH3sPq0R5UenDK0doUkTkvaGse+wJSYeqIdBXipJHzZODZCAIiHlBlMhURzvA+kIThEMCx98OdE741Qe2pVUAcYE4YwYLRev94A6qAXOEWVtKTrZNC2/UTIR57/4bbWZhAXJG54gw0afSOvnVh+jjD94E4iDZ/byeL+uEY/RV7W992+eT/2bqqd8HRa7uaQMTj9u/qhHDtBBBxWz29fetZW99bgLW3s4CYPC79zm5t5AhHqQhk+lTgEZ8VuYUlHiG2mSvKedfL3lcmZ72lFeVFBS22rQlEPC5daWb+nols4ShxjKy/jyLqMVYzGiV+/17bVUDE43REstyyEY4yx8reK4IiHWuRH3C3ICDicXp7bJ0QZn5IKhzPjpl3LymNsm6uBCTjekgfEPG4f+BEvKIUjnbHztF7EiJExPnhvVfmxW9xlDHLu5fPfBWx9VFuv0f8IEf7/38pX4XltennDpTZP8Ii6zOd2uvkyqur9qbYr597bvvW7+o2gUx2NWWbnN8mkaaQs59NZeIot++PtqOv3BWQsFedThLXD+ytPx89IsIx9gXY0cuBhURAmPQKc/SICEeciAhJHKmegZg+2pwsanwQ36gnPLa36dOT/NHfM8IzEhK9jFc8ymzDK9tspG3ugej46+XJBFljf1ozx15ZFrJ4tL9i9+VE1kvJv8utLRNI93CIR76Au5LMc2yXWmfWTPIJRDzGvhJ1tUjNiWQ9mZhQTCDiYRIxgfBoIil5EcSEE8jeScoCGHcScWVIq4kEE8hwV7iMPSGaQKw100cdnzMvEjt+3KvFGt9wB0fnANOuCUQ8TCMmEBAQ8aDu1+SKB9QT9iG6h+Xz3mZY72e3HWBM03wWlnDMsf+OPvvI/gYBgVsheTeBAm35OHeGDUnpKcPUAgLidoaQAANwC4swIXl3EWHygEkC4g1htA4K0F7xW1hfV4YecgIIyOV47P0MgIBs8r0PAAIiIgC0DYiIAAjIkBHxHhCAyQNiEgEQEBGBi5MxZNDs+0CODrAzt6J8ZS2ZYmBtIyAVD0wHGCYDxwtJAlL6gHZAiMGsJ9sI4XP80e0rbZ8cIBauIFgvgkTigNxZ4BaYE5Q1IEjWioDg5OAgR5AEBAemAwxByni8CIiDQgxAkG7xjYRiADQ+hmZ5ebmAiAEgSLe4hdVxZ4gBYAIRAzEABEQMBAFg6ICIAYCANCUGAAIiBgCBeRUWALe8bAIABAQAAQFAQAAQEAAQEAAEBAABAUBAABAQABAQAAQEAAEBQEAAEBAAEBAABAQAAQFAQADI4i8DRtgNDLiNlQAAAABJRU5ErkJggg==';  // חתימה לדוגמה (גרפיטי) כדי שתראה במסמך
   const fake = { postData: { contents: JSON.stringify({
     fullName: 'ישראל בדיקה', business: 'עסק לבדיקה', taxId: '123456789', phone: '050-0000000',
     email: 'test@example.com', signature: tinyPng, agreementVersion: 'TV360-v1', confirmedRead: true,
