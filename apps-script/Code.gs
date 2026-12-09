@@ -9,7 +9,12 @@
 const TEMPLATE_ID = '14fINh_lnpF5UmjilV8ctQPBqT7WJ5Vmv1ZKVC_ByyMw'; // ההסכם המקורי
 const FOLDER_ID   = '1nAL3HSufGWwZ_GfCoy2R7vJGAJdmgxr7';                            // התיקייה שבה יישמרו העותקים
 const SAVE_PDF    = false;                                           // לשמור גם PDF לצד ה-Docs
-const SCRIPT_VERSION = 'v9-signatures-table';
+// פרטי העסק שמופיעים בחותמת בסוף ההסכם. COMPANY_TAX_ID ריק = שורת ח.פ לא תוצג.
+const COMPANY_NAME   = 'TV PRODUCTION';
+const COMPANY_TAX_ID = '';                       // <-- להשלים את מספר ה-ח.פ
+const COMPANY_EMAIL  = 'contact@tvprod.co.il';
+const COMPANY_PHONE  = '0533012123';
+const SCRIPT_VERSION = 'v10-stamp-and-sections';
 const SAVE_SIGNATURE_PNG = false;                                    // לשמור גם את החתימה כקובץ תמונה נפרד
 const NOTIFY_EMAIL = '';                                             // אופציונלי: מייל להתראה על כל הסכם חדש
 const MAX_SIGNATURE_CHARS = 800000;                                  // הגנה מפני בקשות ענקיות
@@ -86,7 +91,7 @@ function createSignedCopy_(d) {
   replace_(body, '[שם הלקוח/החברה]', d.business + ' (' + d.fullName + ')');
   replace_(body, '[מספר]', d.taxId);
 
-  // 2) בלוק החתימות בסוף ההסכם: טל, גל והלקוח (טבלה עם תמונות החתימה ושם מתחת לכל אחת)
+  // 2) סוף ההסכם: חותמת בית ההפקה, חתימות טל וגל, ואז פרטי הלקוח והחתימה שלו
   const clientSig = Utilities.newBlob(
     Utilities.base64Decode(d.signature.split(',')[1]), 'image/png', 'signature-client.png');
   const talSig = Utilities.newBlob(Utilities.base64Decode(SIGNATURE_TAL_B64), 'image/png', 'signature-tal.png');
@@ -98,28 +103,58 @@ function createSignedCopy_(d) {
   while (par.getType() !== DocumentApp.ElementType.PARAGRAPH && par.getParent()) par = par.getParent();
   par = par.asParagraph();
 
-  // שורות החתימה המקוריות: ה-"(חתימה וחותמת)" מוחלף בהפניה לטבלה שמתחת
+  // שורות החתימה המקוריות: ה-"(חתימה וחותמת)" מוחלף בהפניה לבלוק שמתחת
   par.replaceText('\\(חתימה וחותמת\\)', '(החתימות להלן)');
 
-  const idx = body.getChildIndex(par);
-  const table = body.insertTable(idx + 1, [
-    ['', '', ''],
-    ['טל וייסמן', 'גל אורן', d.fullName + '\n' + d.business]
-  ]);
-  table.setBorderWidth(0);
-  const put = (col, blob, maxW) => {
-    const cellPar = table.getCell(0, col).getChild(0).asParagraph();
-    cellPar.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-    const img = cellPar.appendInlineImage(blob);
-    const w = img.getWidth(), h = img.getHeight();
-    if (w > maxW) { img.setWidth(maxW); img.setHeight(Math.round(h * maxW / w)); }
+  let at = body.getChildIndex(par) + 1;
+  const gap = () => { body.insertParagraph(at++, ''); };
+  gap();
+
+  // חותמת: תיבה אפורה בהירה עם מסגרת, ראשונה מודגשת
+  const stampBox = lines => {
+    const t = body.insertTable(at++, [['']]);
+    t.setBorderWidth(1).setBorderColor('#c9ced3');
+    const cell = t.getCell(0, 0);
+    cell.setBackgroundColor('#f1f3f4');
+    cell.setPaddingTop(8).setPaddingBottom(8).setPaddingLeft(10).setPaddingRight(10);
+    cell.setText(lines[0]);
+    for (let i = 1; i < lines.length; i++) cell.appendParagraph(lines[i]);
+    for (let i = 0; i < cell.getNumChildren(); i++) {
+      const pp = cell.getChild(i).asParagraph();
+      pp.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+      pp.setBold(i === 0);
+    }
+    return t;
   };
-  put(0, talSig, 130);
-  put(1, galSig, 130);
-  put(2, clientSig, 160);
-  for (let c = 0; c < 3; c++) {
-    table.getCell(1, c).getChild(0).asParagraph().setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-  }
+  // שורת תמונות חתימה עם שם מתחת לכל אחת
+  const sigRow = items => {
+    const t = body.insertTable(at++, [items.map(() => ''), items.map(i => i.caption)]);
+    t.setBorderWidth(0);
+    items.forEach((it, c) => {
+      const cp = t.getCell(0, c).getChild(0).asParagraph();
+      cp.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+      const img = cp.appendInlineImage(it.blob);
+      const w = img.getWidth(), h = img.getHeight();
+      if (w > it.maxW) { img.setWidth(it.maxW); img.setHeight(Math.round(h * it.maxW / w)); }
+      t.getCell(1, c).getChild(0).asParagraph().setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+    });
+    return t;
+  };
+
+  // 2א) בית ההפקה: חותמת + חתימות טל וגל
+  const stamp = [COMPANY_NAME];
+  if (COMPANY_TAX_ID) stamp.push('ח.פ ' + COMPANY_TAX_ID);
+  stamp.push(COMPANY_EMAIL + ' | ' + COMPANY_PHONE);
+  stampBox(stamp);
+  sigRow([
+    { blob: talSig, maxW: 130, caption: 'טל וייסמן' },
+    { blob: galSig, maxW: 130, caption: 'גל אורן' }
+  ]);
+  gap();
+
+  // 2ב) הלקוח: פרטים + חתימה
+  stampBox([d.business, d.fullName, 'ת.ז / ח.פ ' + d.taxId, d.email + ' | ' + d.phone]);
+  sigRow([{ blob: clientSig, maxW: 170, caption: d.fullName }]);
 
   // 3) נספח אישור דיגיטלי (עותק של פסקה קיימת כדי לשמור על כיווניות RTL)
   const proto = findParagraph_(body, 'ולראיה');
