@@ -8,9 +8,9 @@
 // ===== הגדרות =====
 const TEMPLATE_ID = '14fINh_lnpF5UmjilV8ctQPBqT7WJ5Vmv1ZKVC_ByyMw'; // ההסכם המקורי
 const FOLDER_ID   = '1nAL3HSufGWwZ_GfCoy2R7vJGAJdmgxr7';                            // התיקייה שבה יישמרו העותקים
-const SAVE_PDF    = true;                                            // לשמור גם PDF לצד ה-Docs
-const SCRIPT_VERSION = 'v5-signature-png';
-const SAVE_SIGNATURE_PNG = true;                                     // לשמור גם את החתימה כקובץ תמונה נפרד
+const SAVE_PDF    = false;                                           // לשמור גם PDF לצד ה-Docs
+const SCRIPT_VERSION = 'v6-single-doc';
+const SAVE_SIGNATURE_PNG = false;                                    // לשמור גם את החתימה כקובץ תמונה נפרד
 const NOTIFY_EMAIL = '';                                             // אופציונלי: מייל להתראה על כל הסכם חדש
 const MAX_SIGNATURE_CHARS = 800000;                                  // הגנה מפני בקשות ענקיות
 
