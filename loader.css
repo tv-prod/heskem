@@ -1,0 +1,24 @@
+  /* ===== loading screen ===== */
+  html.loading,html.loading body{overflow:hidden}
+  #loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;
+    background:radial-gradient(circle at 50% 38%,rgba(0,130,255,.22) 0%,transparent 60%),linear-gradient(#07070f,#0a0a16);
+    transition:opacity .7s ease,transform .7s ease,filter .7s ease,visibility .7s}
+  #loader.out{opacity:0;visibility:hidden;transform:scale(1.06);filter:blur(6px);pointer-events:none}
+  .ld-stage{position:relative;width:min(240px,64vw);aspect-ratio:1}
+  .ld-stage svg.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .ld-track{stroke:rgba(255,255,255,.08)}
+  .ld-prog{stroke:url(#ldGrad);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;filter:drop-shadow(0 0 8px rgba(0,180,255,.7))}
+  .ld-node{fill:#0a0a16;stroke:rgba(255,255,255,.25);stroke-width:2;transition:fill .3s,stroke .3s,r .3s}
+  .ld-node.on{fill:#00d4ff;stroke:#fff;r:7}
+  .ld-dot{fill:#fff;filter:drop-shadow(0 0 10px #00d4ff) drop-shadow(0 0 18px #0096ff)}
+  .ld-core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+  .ld-logo{width:46%;height:auto;opacity:0;transform:scale(.8);animation:ldLogo .8s cubic-bezier(.2,.8,.2,1) .15s forwards}
+  @keyframes ldLogo{to{opacity:1;transform:none}}
+  .ld-deg{font-size:22px;font-weight:900;direction:ltr;letter-spacing:.5px;min-width:3.6ch;text-align:center;
+    background:linear-gradient(135deg,#0096ff,#00d4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ld-words{display:flex;align-items:center;justify-content:center;gap:14px;font-size:20px;font-weight:800}
+  .ld-words span{color:rgba(255,255,255,.22);transition:color .4s,text-shadow .4s,transform .4s}
+  .ld-words span.on{color:#fff;text-shadow:0 0 18px rgba(0,180,255,.85);transform:translateY(-2px)}
+  .ld-words i{font-style:normal;color:rgba(255,255,255,.18)}
+  #loader.closed .ld-stage{animation:ldClose .7s ease-out}
+  @keyframes ldClose{0%{filter:drop-shadow(0 0 0 rgba(0,212,255,0))}40%{filter:drop-shadow(0 0 40px rgba(0,212,255,.9))}100%{filter:drop-shadow(0 0 14px rgba(0,212,255,.35))}}
